@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # E-Commerce Sales Analysis
 **Python (Pandas, NumPy) · Matplotlib/Seaborn · Power BI**
 
@@ -126,14 +126,4 @@ python scripts/02_clean_data.py          # cleans it, exports Power BI CSV
 python scripts/03_visualize.py           # generates all 10 charts + metrics
 ```
 
-## Notes on the dataset
-This is a **synthetic** dataset generated to realistically mimic a
-multi-category e-commerce export (so the project is self-contained and
-reproducible). If you have a real dataset (e.g. Kaggle's "E-Commerce Data"
-or your own company export), swap it in at `data/raw_ecommerce_transactions.csv`
-with matching column names, or adjust `02_clean_data.py`'s column references
-— the cleaning and analysis logic will work the same way.
-=======
-# ecommerce-sales-analysis
-E-commerce sales analysis with Python, Pandas, Power BI
->>>>>>> 9302193012ee3d32584dc721e3336295f1960d02
+
