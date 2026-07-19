@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Commerce Pulse — E-commerce Sales Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg-base:#12141C;
+    --bg-panel:#181B26;
+    --bg-panel-alt:#1F2330;
+    --line: rgba(255,255,255,0.07);
+    --text-primary:#EDEFF5;
+    --text-muted:#868CA3;
+    --gold:#E8A33D;
+    --teal:#4FC1CC;
+    --violet:#8B7CF6;
+    --rose:#E8607D;
+    --green:#6FCF97;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg-base);
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:1400px;margin:0 auto;padding:28px 32px 48px;}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:26px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:26px;
+    letter-spacing:0.3px;
+  }
+  .brand span{color:var(--gold);}
+  .brand-sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-muted);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+  .range{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-muted);
+  }
+  .range .dot{
+    display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:var(--green); margin-right:6px;
+    box-shadow:0 0 8px var(--green);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+
+  /* ---------- Ticker ---------- */
+  .ticker-outer{
+    overflow:hidden;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:24px;
+    white-space:nowrap;
+  }
+  .ticker-track{
+    display:inline-block;
+    padding:10px 0;
+    animation:scroll 32s linear infinite;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+  }
+  .ticker-track span{ margin-right:38px; color:var(--text-muted); }
+  .ticker-track b{ color:var(--text-primary); font-weight:600;}
+  .ticker-track .up{color:var(--green);}
+  @keyframes scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+  }
+
+  /* ---------- KPI strip ---------- */
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .kpi{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi::before{
+    content:'';
+    position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--accent, var(--gold));
+  }
+  .kpi-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:var(--text-muted);
+    margin-bottom:8px;
+  }
+  .kpi-value{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:26px;
+    font-weight:700;
+  }
+
+  /* ---------- Grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    gap:14px;
+  }
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 18px 10px;
+    display:flex;
+    flex-direction:column;
+  }
+  .panel-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:2px;
+  }
+  .panel-sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:12px;
+  }
+  .chart-box{ position:relative; flex:1; min-height:220px; }
+
+  .col-8{grid-column:span 8;}
+  .col-4{grid-column:span 4;}
+  .col-6{grid-column:span 6;}
+  .col-12{grid-column:span 12;}
+
+  /* filter chips */
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:6px 12px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    color:var(--text-muted);
+    cursor:pointer;
+    background:var(--bg-panel);
+    transition:all .15s ease;
+  }
+  .chip:hover{ color:var(--text-primary); border-color:var(--gold); }
+  .chip.active{ background:var(--gold); color:#191308; border-color:var(--gold); font-weight:600;}
+
+  /* heatmap */
+  table.heat{ border-collapse:collapse; width:100%; font-family:'IBM Plex Mono',monospace; font-size:10.5px;}
+  table.heat th{ color:var(--text-muted); font-weight:500; padding:4px 6px; text-align:center;}
+  table.heat td.rowlabel{ color:var(--text-muted); text-align:left; padding-right:10px; white-space:nowrap; font-size:10px;}
+  table.heat td.cell{ text-align:center; padding:7px 4px; border-radius:4px; color:#0c0d12; font-weight:600;}
+
+  /* recent orders table */
+  table.recent{ width:100%; border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:11.5px;}
+  table.recent th{ text-align:left; color:var(--text-muted); font-weight:500; padding:6px 8px; border-bottom:1px solid var(--line); text-transform:uppercase; font-size:10px; letter-spacing:0.8px;}
+  table.recent td{ padding:7px 8px; border-bottom:1px solid var(--line); color:var(--text-primary);}
+  table.recent tr:last-child td{border-bottom:none;}
+  table.recent td.rev{ color:var(--green); text-align:right; }
+
+  footer{
+    margin-top:26px; text-align:center; color:var(--text-muted);
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div>
+      <div class="brand">Commerce<span>Pulse</span></div>
+      <div class="brand-sub">Multi-category e-commerce · sales &amp; customer analytics</div>
+    </div>
+    <div class="range" id="rangeLabel"><span class="dot"></span>Loading range…</div>
+  </div>
+
+  <div class="ticker-outer">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <div class="kpis" id="kpiStrip"></div>
+
+  <div class="chips" id="categoryChips"></div>
+
+  <div class="grid">
+    <div class="panel col-8">
+      <div class="panel-title">Monthly Revenue Trend</div>
+      <div class="panel-sub">Jan 2023 – Dec 2024</div>
+      <div class="chart-box"><canvas id="chartMonthly"></canvas></div>
+    </div>
+
+    <div class="panel col-4">
+      <div class="panel-title">Revenue Share by Segment</div>
+      <div class="panel-sub">New · Returning · VIP</div>
+      <div class="chart-box"><canvas id="chartSegment"></canvas></div>
+    </div>
+
+    <div class="panel col-4">
+      <div class="panel-title">Revenue by Category</div>
+      <div class="panel-sub">Total, all channels</div>
+      <div class="chart-box"><canvas id="chartCategory"></canvas></div>
+    </div>
+
+    <div class="panel col-4">
+      <div class="panel-title">Top 10 Products</div>
+      <div class="panel-sub">By revenue</div>
+      <div class="chart-box"><canvas id="chartProducts"></canvas></div>
+    </div>
+
+    <div class="panel col-4">
+      <div class="panel-title">Top Cities</div>
+      <div class="panel-sub">By revenue, top 10</div>
+      <div class="chart-box"><canvas id="chartCities"></canvas></div>
+    </div>
+
+    <div class="panel col-4">
+      <div class="panel-title">Payment Method Mix</div>
+      <div class="panel-sub">Share of order volume</div>
+      <div class="chart-box"><canvas id="chartPayment"></canvas></div>
+    </div>
+
+    <div class="panel col-4">
+      <div class="panel-title">Rating Distribution</div>
+      <div class="panel-sub">Orders with a submitted rating</div>
+      <div class="chart-box"><canvas id="chartRating"></canvas></div>
+    </div>
+
+    <div class="panel col-8">
+      <div class="panel-title">Order Volume — Category × Weekday</div>
+      <div class="panel-sub">Darker = more orders</div>
+      <div id="heatmapBox"></div>
+    </div>
+
+    <div class="panel col-12">
+      <div class="panel-title">Most Recent Orders</div>
+      <div class="panel-sub">Live feed — latest 12 transactions</div>
+      <table class="recent" id="recentTable"></table>
+    </div>
+  </div>
+
+  <footer>Data cleaned &amp; engineered in Python (Pandas / NumPy) · 15,000 transactions · Built for Power BI import</footer>
+</div>
+
+<script>
+const DATA = {"kpis": {"total_revenue": 1346844.09, "total_orders": 15000, "unique_customers": 3900, "avg_order_value": 89.79, "avg_rating": 2.99}, "monthly_revenue": {"labels": ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "values": [54532.19, 53234.61, 67350.05, 53596.91, 56220.78, 55570.64, 55492.67, 53363.58, 56204.04, 57287.36, 52031.8, 54352.48, 58727.92, 58735.58, 60256.44, 57790.46, 57437.74, 54308.98, 53966.76, 58399.93, 51449.96, 58787.29, 53303.6, 54442.32]}, "category_revenue": {"labels": ["Fashion", "Home & Kitchen", "Sports & Outdoors", "Electronics", "Beauty & Personal Care", "Books & Stationery"], "values": [308656.91, 297456.92, 268380.38, 224062.97, 162970.59, 85316.32]}, "top_products": {"labels": ["Camping Tent", "Vacuum Cleaner", "Air Fryer", "Smartwatch", "Sneakers", "Running Shoes", "Dumbbell Set", "Denim Jacket", "Hiking Backpack", "Perfume"], "values": [84090.65, 79853.41, 72273.76, 65443.76, 64397.42, 57446.72, 54868.78, 48437.29, 47741.97, 46165.09]}, "segment_revenue": {"labels": ["New", "Returning", "Vip"], "values": [456034.49, 442013.41, 448796.19]}, "payment_methods": {"labels": ["Credit Card", "Net Banking", "Upi", "Debit Card", "Cash On Delivery", "Wallet", "Unknown"], "values": [2463, 2440, 2438, 2421, 2394, 2375, 469]}, "top_cities": {"labels": ["Mumbai", "London", "Toronto", "Ahmedabad", "Jaipur", "Kolkata", "Pune", "Manchester", "Delhi", "Chennai"], "values": [95103.37, 77504.69, 77327.92, 73555.74, 72723.16, 71227.56, 71189.59, 69940.94, 69583.85, 68978.41]}, "weekday_orders": {"labels": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "values": [2062, 2144, 2097, 2140, 2185, 2134, 2238]}, "heatmap": {"categories": ["Beauty & Personal Care", "Books & Stationery", "Electronics", "Fashion", "Home & Kitchen", "Sports & Outdoors"], "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "matrix": [[340, 352, 331, 328, 382, 363, 355], [347, 330, 377, 342, 344, 317, 362], [339, 348, 337, 384, 347, 347, 360], [384, 390, 383, 380, 403, 411, 428], [319, 355, 324, 360, 347, 352, 374], [333, 369, 345, 346, 362, 344, 359]]}, "rating_dist": {"labels": [1, 2, 3, 4, 5], "values": [2582, 2561, 2567, 2637, 2459]}, "recent_orders": [{"Order ID": "ORD111663", "Order Date": "2024-12-31", "Product Name": "Electric Razor", "City": "Mumbai", "Revenue": 157.05}, {"Order ID": "ORD113458", "Order Date": "2024-12-31", "Product Name": "Moisturizer", "City": "London", "Revenue": 31.62}, {"Order ID": "ORD100751", "Order Date": "2024-12-31", "Product Name": "Fiction Novel", "City": "Chennai", "Revenue": 38.79}, {"Order ID": "ORD108860", "Order Date": "2024-12-31", "Product Name": "Vacuum Cleaner", "City": "Bengaluru", "Revenue": 287.1225}, {"Order ID": "ORD104479", "Order Date": "2024-12-31", "Product Name": "Hiking Backpack", "City": "Jaipur", "Revenue": 101.36}, {"Order ID": "ORD103679", "Order Date": "2024-12-31", "Product Name": "Dumbbell Set", "City": "Chicago", "Revenue": 46.86}, {"Order ID": "ORD108362", "Order Date": "2024-12-31", "Product Name": "Non-Stick Pan", "City": "London", "Revenue": 90.44}, {"Order ID": "ORD107286", "Order Date": "2024-12-31", "Product Name": "Water Bottle", "City": "Ahmedabad", "Revenue": 18.66}, {"Order ID": "ORD100900", "Order Date": "2024-12-31", "Product Name": "Yoga Mat", "City": "Chennai", "Revenue": 76.4}, {"Order ID": "ORD113325", "Order Date": "2024-12-31", "Product Name": "Water Bottle", "City": "Sydney", "Revenue": 32.82}, {"Order ID": "ORD105120", "Order Date": "2024-12-31", "Product Name": "Running Shoes", "City": "Toronto", "Revenue": 216.8}, {"Order ID": "ORD112553", "Order Date": "2024-12-31", "Product Name": "Wireless Earbuds", "City": "Delhi", "Revenue": 148.15}], "date_range": "2023-01-01 \u2014 2024-12-31"};
+
+const COLORS = {
+  gold:'#E8A33D', teal:'#4FC1CC', violet:'#8B7CF6', rose:'#E8607D', green:'#6FCF97',
+  muted:'#868CA3', line:'rgba(255,255,255,0.07)', text:'#EDEFF5'
+};
+const PALETTE = [COLORS.gold, COLORS.teal, COLORS.violet, COLORS.rose, COLORS.green, '#5B8DEF'];
+
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = COLORS.muted;
+Chart.defaults.font.size = 11;
+
+// ---------- Header range ----------
+document.getElementById('rangeLabel').innerHTML =
+  '<span class="dot"></span>' + DATA.date_range + ' &nbsp;·&nbsp; live dataset';
+
+// ---------- Ticker ----------
+const tickerItems = DATA.recent_orders.map(o =>
+  `<span><b>${o["Order ID"]}</b> ${o["Product Name"]} — ${o["City"]} <span class="up">$${o["Revenue"].toFixed(2)}</span></span>`
+).join('');
+document.getElementById('tickerTrack').innerHTML = tickerItems + tickerItems; // duplicate for seamless loop
+
+// ---------- KPI strip ----------
+const kpiDefs = [
+  {label:'Total Revenue', value:'$'+DATA.kpis.total_revenue.toLocaleString(undefined,{maximumFractionDigits:0}), accent:COLORS.gold},
+  {label:'Total Orders', value:DATA.kpis.total_orders.toLocaleString(), accent:COLORS.teal},
+  {label:'Unique Customers', value:DATA.kpis.unique_customers.toLocaleString(), accent:COLORS.violet},
+  {label:'Avg Order Value', value:'$'+DATA.kpis.avg_order_value.toFixed(2), accent:COLORS.rose},
+  {label:'Avg Rating', value:DATA.kpis.avg_rating.toFixed(2)+' / 5', accent:COLORS.green},
+];
+document.getElementById('kpiStrip').innerHTML = kpiDefs.map(k =>
+  `<div class="kpi" style="--accent:${k.accent}">
+     <div class="kpi-label">${k.label}</div>
+     <div class="kpi-value">${k.value}</div>
+   </div>`
+).join('');
+
+// ---------- Category filter chips (visual filter for category chart bars) ----------
+const chipsBox = document.getElementById('categoryChips');
+const allChip = document.createElement('div');
+allChip.className = 'chip active';
+allChip.textContent = 'All Categories';
+chipsBox.appendChild(allChip);
+DATA.category_revenue.labels.forEach(cat=>{
+  const chip = document.createElement('div');
+  chip.className = 'chip';
+  chip.textContent = cat;
+  chip.onclick = () => setActiveCategory(cat, chip);
+  chipsBox.appendChild(chip);
+});
+allChip.onclick = () => setActiveCategory(null, allChip);
+
+function setActiveCategory(cat, el){
+  [...chipsBox.children].forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const bg = DATA.category_revenue.labels.map(l => (cat===null || l===cat) ? COLORS.gold : 'rgba(232,163,61,0.18)');
+  chartCategory.data.datasets[0].backgroundColor = bg;
+  chartCategory.update();
+}
+
+// ---------- Monthly revenue trend ----------
+const chartMonthly = new Chart(document.getElementById('chartMonthly'), {
+  type:'line',
+  data:{
+    labels:DATA.monthly_revenue.labels,
+    datasets:[{
+      data:DATA.monthly_revenue.values,
+      borderColor:COLORS.gold,
+      backgroundColor:'rgba(232,163,61,0.12)',
+      borderWidth:2.2,
+      pointRadius:0,
+      pointHoverRadius:5,
+      pointHoverBackgroundColor:COLORS.gold,
+      tension:0.35,
+      fill:true,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false},
+      tooltip:{ callbacks:{ label:(c)=> ' $'+c.parsed.y.toLocaleString() } } },
+    scales:{
+      x:{ grid:{color:COLORS.line}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:12} },
+      y:{ grid:{color:COLORS.line}, ticks:{ callback:(v)=> '$'+(v/1000)+'k' } }
+    }
+  }
+});
+
+// ---------- Segment donut ----------
+new Chart(document.getElementById('chartSegment'), {
+  type:'doughnut',
+  data:{
+    labels:DATA.segment_revenue.labels,
+    datasets:[{ data:DATA.segment_revenue.values, backgroundColor:[COLORS.teal, COLORS.violet, COLORS.gold], borderColor:'#181B26', borderWidth:3 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'68%',
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, padding:14 } } }
+  }
+});
+
+// ---------- Category bar (horizontal) ----------
+const chartCategory = new Chart(document.getElementById('chartCategory'), {
+  type:'bar',
+  data:{
+    labels:DATA.category_revenue.labels,
+    datasets:[{ data:DATA.category_revenue.values, backgroundColor:COLORS.gold, borderRadius:4, barThickness:14 }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ' $'+c.parsed.x.toLocaleString() } } },
+    scales:{ x:{ grid:{color:COLORS.line}, ticks:{ callback:(v)=> '$'+(v/1000)+'k' } }, y:{ grid:{display:false} } }
+  }
+});
+
+// ---------- Top products ----------
+new Chart(document.getElementById('chartProducts'), {
+  type:'bar',
+  data:{
+    labels:DATA.top_products.labels,
+    datasets:[{ data:DATA.top_products.values, backgroundColor:COLORS.teal, borderRadius:4, barThickness:11 }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ' $'+c.parsed.x.toLocaleString() } } },
+    scales:{ x:{ grid:{color:COLORS.line}, ticks:{ callback:(v)=> '$'+(v/1000)+'k' } }, y:{ grid:{display:false}, ticks:{font:{size:10}} } }
+  }
+});
+
+// ---------- Top cities ----------
+new Chart(document.getElementById('chartCities'), {
+  type:'bar',
+  data:{
+    labels:DATA.top_cities.labels,
+    datasets:[{ data:DATA.top_cities.values, backgroundColor:COLORS.violet, borderRadius:4, barThickness:11 }]
+  },
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ' $'+c.parsed.x.toLocaleString() } } },
+    scales:{ x:{ grid:{color:COLORS.line}, ticks:{ callback:(v)=> '$'+(v/1000)+'k' } }, y:{ grid:{display:false}, ticks:{font:{size:10}} } }
+  }
+});
+
+// ---------- Payment methods ----------
+new Chart(document.getElementById('chartPayment'), {
+  type:'doughnut',
+  data:{
+    labels:DATA.payment_methods.labels,
+    datasets:[{ data:DATA.payment_methods.values, backgroundColor:PALETTE, borderColor:'#181B26', borderWidth:3 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false, cutout:'55%',
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, padding:8, font:{size:10} } } }
+  }
+});
+
+// ---------- Rating distribution ----------
+new Chart(document.getElementById('chartRating'), {
+  type:'bar',
+  data:{
+    labels:DATA.rating_dist.labels.map(r=>r+' ★'),
+    datasets:[{ data:DATA.rating_dist.values, backgroundColor:COLORS.rose, borderRadius:5, barThickness:26 }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{ x:{ grid:{display:false} }, y:{ grid:{color:COLORS.line} } }
+  }
+});
+
+// ---------- Heatmap (custom table) ----------
+function heatColor(v, min, max){
+  const t = (v-min)/(max-min || 1);
+  // interpolate from dark panel to gold
+  const r1=31,g1=35,b1=48, r2=232,g2=163,b2=61;
+  const r = Math.round(r1+(r2-r1)*t), g = Math.round(g1+(g2-g1)*t), b = Math.round(b1+(b2-b1)*t);
+  return `rgb(${r},${g},${b})`;
+}
+const flat = DATA.heatmap.matrix.flat();
+const hmin = Math.min(...flat), hmax = Math.max(...flat);
+let heatHtml = '<table class="heat"><tr><th></th>' + DATA.heatmap.weekdays.map(w=>`<th>${w.slice(0,3)}</th>`).join('') + '</tr>';
+DATA.heatmap.categories.forEach((cat,i)=>{
+  heatHtml += `<tr><td class="rowlabel">${cat}</td>` +
+    DATA.heatmap.matrix[i].map(v=>{
+      const bg = heatColor(v,hmin,hmax);
+      const light = (v-hmin)/(hmax-hmin||1) > 0.5;
+      return `<td class="cell" style="background:${bg}; color:${light?'#191308':'#EDEFF5'}">${v}</td>`;
+    }).join('') + '</tr>';
+});
+heatHtml += '</table>';
+document.getElementById('heatmapBox').innerHTML = heatHtml;
+
+// ---------- Recent orders table ----------
+let tableHtml = '<tr><th>Order ID</th><th>Date</th><th>Product</th><th>City</th><th style="text-align:right">Revenue</th></tr>';
+DATA.recent_orders.forEach(o=>{
+  tableHtml += `<tr><td>${o["Order ID"]}</td><td>${o["Order Date"]}</td><td>${o["Product Name"]}</td><td>${o["City"]}</td><td class="rev">$${o["Revenue"].toFixed(2)}</td></tr>`;
+});
+document.getElementById('recentTable').innerHTML = tableHtml;
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "total_revenue": 1346844.09,
+  "total_orders": 15000,
+  "unique_customers": 3900,
+  "avg_order_value": 89.79,
+  "top_category": "Fashion",
+  "top_product": "Camping Tent",
+  "avg_rating": 2.99,
+  "date_range": "2023-01-01 to 2024-12-31"
+}
